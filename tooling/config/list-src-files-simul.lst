@@ -1,0 +1,4 @@
+src/common/*.v
+src/simulation/testbench/*.v
+src/simulation/modules/*.v
+src/simulation/*.v

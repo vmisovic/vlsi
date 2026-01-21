@@ -1,0 +1,3 @@
+src/common/*.v
+src/synthesis/modules/*.v
+src/synthesis/*.v

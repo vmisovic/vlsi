@@ -1,0 +1,38 @@
+tooling/output
+
+# Simulation outputs
+work/
+vlog_compile.log
+waveform.wlf
+transcript
+*~
+
+# Synthesis outputs
+db/
+incremental_db/
+hc_output/
+
+# Quartus/FPGA generated files
+*.qpf
+*.qdf
+*.jdi
+*.qsf
+*.sdc
+*.eqn
+*.pin
+*.sof
+*.pof
+
+# Logs, reports, summaries, etc.
+smart.log
+*.rpt
+*.htm
+*.summary
+*.smsg
+*.echo
+*.txt
+*.chg
+
+# Optional: backup or temp files
+*.bak
+*.swp
