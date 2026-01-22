@@ -211,8 +211,8 @@ module DE0_TOP
 	//=======================================================
 	
 	top #(
-		.DIVISOR(50_000_000),
-		.FILE_NAME("mem_init.mif"),
+		.DIVISOR(5_000_000),
+		.FILE_NAME("mem_init.hex"),
 		.ADDR_WIDTH(6),
 		.DATA_WIDTH(16)
 	) top_inst (

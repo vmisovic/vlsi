@@ -38,7 +38,7 @@ module top #(
 
   assign rst_n = {sw[9]};
   assign cpu_in = {sw[8:0]};
-  assign led = {clk, new_clk, 3'b111, cpu_out[4:0]};
+  assign led = {new_clk, 3'b0, cpu_out[6:0]};
   assign hex = {hex_sp_tens, hex_sp_ones, hex_pc_tens, hex_pc_ones};
 
   clk_div #(
@@ -54,7 +54,7 @@ module top #(
     .ADDR_WIDTH(ADDR_WIDTH),
     .DATA_WIDTH(DATA_WIDTH)
   ) mem0(
-    .i_clk(new_clk),
+    .i_clk(~clk),
     .i_rst_n(rst_n),
     .i_we(bus_we),
     .i_addr(bus_addr),

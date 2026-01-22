@@ -1,21 +1,26 @@
-module clk_div#(
-  parameter DIVISOR = 50_000_000
+module clk_div #(
+  parameter integer DIVISOR = 50_000_000
 )(
-  input i_clk,
-  input i_rst_n,
-  output o_out
+  input  wire i_clk,
+  input  wire i_rst_n,
+  output reg  o_out
 );
-  reg [15:0] r_cnt = 0;
-  assign o_out = {r_cnt >= DIVISOR >> 1};
 
-  always @(posedge i_clk, negedge i_rst_n) begin
-    if (!i_rst_n)
+  localparam CNT_WIDTH = $clog2(DIVISOR);
+  reg [CNT_WIDTH-1:0] r_cnt;
+
+  always @(posedge i_clk or negedge i_rst_n) begin
+    if (!i_rst_n) begin
       r_cnt <= 0;
-    else begin
-      if (r_cnt < DIVISOR - 1)
-        r_cnt <= r_cnt + 1;
-      else
+      o_out <= 1'b0;
+    end else begin
+      if (r_cnt == DIVISOR-1) begin
         r_cnt <= 0;
+        o_out <= ~o_out;
+      end else begin
+        r_cnt <= r_cnt + 1'b1;
+      end
     end
   end
+
 endmodule
