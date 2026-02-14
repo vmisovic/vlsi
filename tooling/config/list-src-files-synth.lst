@@ -1,18 +1,18 @@
 src/common/alu.v
 src/common/bcd.v
 src/common/clk_div.v
+src/common/color_codes.v
 src/common/cpu.v
 src/common/debouncer.v
 src/common/register.v
 src/common/ssd.v
 src/common/top.v
+src/common/vga.v
 
-src/synthesis/modules/color_codes.v
 src/synthesis/modules/memory.v
 src/synthesis/modules/ps2.v
 src/synthesis/modules/red.v
 src/synthesis/modules/scan_codes.v
-src/synthesis/modules/vga.v
 
 src/synthesis/DE0_CV_TOP.v
 src/synthesis/DE0_TOP.v

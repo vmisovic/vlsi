@@ -41,6 +41,17 @@ module top #(
   assign led = {new_clk, 3'b0, cpu_out[6:0]};
   assign hex = {hex_sp_tens, hex_sp_ones, hex_pc_tens, hex_pc_ones};
 
+  wire vga_hsync;
+  wire vga_vsync;
+  wire [3:0] vga_red;
+  wire [3:0] vga_green;
+  wire [3:0] vga_blue;
+  assign mnt[13] = vga_hsync;
+  assign mnt[12] = vga_vsync;
+  assign mnt[11:8] = vga_red;
+  assign mnt[7:4] = vga_green;
+  assign mnt[3:0] = vga_blue;
+
   clk_div #(
     .DIVISOR(DIVISOR)
   ) clk_div0 (
@@ -108,6 +119,17 @@ module top #(
   ssd ssd_sp_tens(
     .i_in(bcd_sp_tens),
     .o_out(hex_sp_tens)
+  );
+
+  vga vga0(
+    .i_clk(clk), // works on 50MHz clk
+    .i_rst_n(rst_n),
+    .i_code(24'hF0000F),
+    .o_hsync(vga_hsync),
+    .o_vsync(vga_vsync),
+    .o_red(vga_red),
+    .o_green(vga_green),
+    .o_blue(vga_blue)
   );
 
 endmodule

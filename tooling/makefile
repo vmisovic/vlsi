@@ -2,7 +2,7 @@
 # cd tooling
 # ./xpack/bin/make
 
-SIMUL_TOP_LEVEL_MODULE = my_po1_test
+SIMUL_TOP_LEVEL_MODULE = cpu_test_tb
 SIMUL_LIB = work
 # 1 (yes) -> override timescale
 # 0 (no)  -> do NOT override timescale
@@ -68,6 +68,7 @@ help:
 	@echo "       synth_sta       - Static Time Analyze."
 	@echo "       synth_net       - Create post-fit netlist."
 	@echo "       synth_pgm       - Program the device."
+	@echo "       synth_upload    - Upload sof file to milos, and launch stream"
 	@echo "       synth_clean     - Clean synthesis directory." 
 	@echo
 	@echo "       list_all        - Create list for Icarus Verilog, simulation and synthesis"
@@ -257,6 +258,8 @@ SYNTH_PGM_ARGS += --operation="P;$(SYNTH_PROJECT).sof"
 synth_all: smart.log $(SYNTH_PROJECT).asm.rpt $(SYNTH_PROJECT).sta.rpt $(SYNTH_PROJECT).eqn
 
 synth_upload: synth_all
+	@mpv --profile=low-latency --cache=no --demuxer-max-bytes=64k --demuxer-max-back-bytes=0 --rtsp-transport=tcp rtsp://archlinux:5000/camera &
+	sleep 2
 	curl --request POST -H "Content-Type: application/octet-stream" --data-binary @DE0_TOP.sof http://archlinux:8000/sof
 
 $(SYNTH_ASSIGNMENT_FILES):
