@@ -260,7 +260,7 @@ synth_all: smart.log $(SYNTH_PROJECT).asm.rpt $(SYNTH_PROJECT).sta.rpt $(SYNTH_P
 synth_upload: synth_all
 	@mpv --profile=low-latency --cache=no --demuxer-max-bytes=64k --demuxer-max-back-bytes=0 --rtsp-transport=tcp rtsp://archlinux:5000/camera &
 	sleep 2
-	curl --request POST -H "Content-Type: application/octet-stream" --data-binary @DE0_TOP.sof http://archlinux:8000/sof
+	curl --request POST -H "Content-Type: application/octet-stream" --data-binary @$(SYNTH_TOP_LEVEL_MODULE).sof http://archlinux:8000/sof
 
 $(SYNTH_ASSIGNMENT_FILES):
 	@echo "$(SYNTH_TAG) Preparing."

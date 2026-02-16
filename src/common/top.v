@@ -22,6 +22,8 @@ module top #(
   wire [DATA_WIDTH-1:0] bus_mem;
 
   wire [DATA_WIDTH-1:0] cpu_in;
+  wire cpu_status;
+  wire cpu_control;
   wire [DATA_WIDTH-1:0] cpu_out;
   wire [ADDR_WIDTH-1:0] cpu_pc;
   wire [ADDR_WIDTH-1:0] cpu_sp;
@@ -37,9 +39,14 @@ module top #(
   wire [6:0] hex_sp_tens;
 
   assign rst_n = {sw[9]};
-  assign cpu_in = {sw[8:0]};
-  assign led = {new_clk, 3'b0, cpu_out[6:0]};
+  //assign cpu_in = {sw[8:0]};
+  assign led = {new_clk, 1'b0, cpu_control, cpu_status, cpu_out[6:0]};
   assign hex = {hex_sp_tens, hex_sp_ones, hex_pc_tens, hex_pc_ones};
+
+  assign ps2_clk = {kbd[0]};
+  assign ps2_data = {kbd[1]};
+  wire [15:0] scaned_code;
+  wire [23:0] colored_code;
 
   wire vga_hsync;
   wire vga_vsync;
@@ -81,9 +88,11 @@ module top #(
     .i_rst_n(rst_n),
     .o_addr(bus_addr),
     .o_data(bus_data),
-    .i_we(bus_we),
+    .o_we(bus_we),
     .i_mem(bus_mem),
     .i_in(cpu_in),
+    .i_control(cpu_control),
+    .o_status(cpu_status),
     .o_out(cpu_out),
     .o_pc(cpu_pc),
     .o_sp(cpu_sp)
@@ -121,10 +130,32 @@ module top #(
     .o_out(hex_sp_tens)
   );
 
+  ps2 ps2_controller(
+    .i_clk(clk), // works on 50MHz clk
+    .i_rst_n(rst_n),
+    .i_ps2_clk(ps2_clk),
+    .i_ps2_data(ps2_data),
+    .o_code(scaned_code)
+  );
+
+  scan_codes sc0(
+    .i_clk(clk),
+    .i_rst_n(rst_n),
+    .i_code(scaned_code),
+    .i_status(cpu_status),
+    .o_control(cpu_control),
+    .o_num(cpu_in[3:0])
+  );
+
+  color_codes cc0(
+    .i_num(cpu_out[5:0]),
+    .o_code(colored_code)
+  );
+
   vga vga0(
     .i_clk(clk), // works on 50MHz clk
     .i_rst_n(rst_n),
-    .i_code(24'hF0000F),
+    .i_code(colored_code),
     .o_hsync(vga_hsync),
     .o_vsync(vga_vsync),
     .o_red(vga_red),

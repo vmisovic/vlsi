@@ -7,10 +7,13 @@ module cpu #(
 
   output [ADDR_WIDTH-1:0] o_addr,
   output [DATA_WIDTH-1:0] o_data,
-  output i_we,
+  output o_we,
   input [DATA_WIDTH-1:0] i_mem,
 
   input [DATA_WIDTH-1:0] i_in,
+  input i_control,
+  output o_status,
+
   output [DATA_WIDTH-1:0] o_out,
 
   output [ADDR_WIDTH-1:0] o_pc,
@@ -148,7 +151,7 @@ module cpu #(
 
   // Write enable signal
   reg r_we = 0;
-  assign i_we = r_we;
+  assign o_we = r_we;
 
   // Instruction decode
   wire [3:0] opcode = ir_out[2*DATA_WIDTH-1:2*DATA_WIDTH-4];  // [31:28]
@@ -174,6 +177,10 @@ module cpu #(
   reg [DATA_WIDTH-1:0] alu_operandB = 0;
   wire [DATA_WIDTH-1:0] alu_out;
   reg [DATA_WIDTH-1:0] r_out = 0;
+
+  // scan code status signal
+  reg r_status = 0;
+  assign o_status = r_status;
 
   // ALU
   alu #(
@@ -254,8 +261,8 @@ module cpu #(
     end
   endfunction
 
-  always @(i_we, o_addr, o_data, i_mem) begin
-    if (i_we)
+  always @(o_we, o_addr, o_data, i_mem) begin
+    if (o_we)
       $display("[%0t] MEM WR: addr: %d data: %d", $time, o_addr, o_data);
     else
       $display("[%0t] MEM RE: addr: %d data: %d", $time, o_addr, i_mem);
@@ -532,8 +539,13 @@ module cpu #(
         INPUT_WAIT: begin
           $display("INPUT_WAIT");
           // A ← in
-          alu_operandA <= i_in;
-          r_state <= EXECUTE;
+          r_status <= 1'b1;
+          // if scan_codes module sets control
+          if (i_control == 1'b1) begin
+            alu_operandA <= i_in;
+            r_state <= EXECUTE;
+            r_status <= 1'b0;
+          end
         end
 
         // ===== EXECUTE =====
