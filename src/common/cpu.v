@@ -214,59 +214,68 @@ module cpu #(
 
   // Operand 1
   localparam OP1_ADDR        = 'd6;
-  localparam OP1_FETCH       = 'd7;
-  localparam OP1_WAIT        = 'd8;
-  localparam OP1_LOAD        = 'd9;
-  localparam OP1_IND_WAIT    = 'd10;
-  localparam OP1_IND_LOAD    = 'd11;
+  localparam OP1_WAIT        = 'd7;
+  localparam OP1_LOAD        = 'd8;
+  localparam OP1_IND_WAIT    = 'd9;
+  localparam OP1_IND_LOAD    = 'd10;
 
   // Operand 2
-  localparam OP2_ADDR        = 'd12;
-  localparam OP2_FETCH       = 'd13;
-  localparam OP2_WAIT        = 'd14;
-  localparam OP2_LOAD        = 'd15;
-  localparam OP2_IND_WAIT    = 'd16;
-  localparam OP2_IND_LOAD    = 'd17;
+  localparam OP2_ADDR        = 'd11;
+  localparam OP2_WAIT        = 'd12;
+  localparam OP2_LOAD        = 'd13;
+  localparam OP2_IND_WAIT    = 'd14;
+  localparam OP2_IND_LOAD    = 'd15;
 
   // Operand 3
-  localparam OP3_ADDR        = 'd18;
-  localparam OP3_FETCH       = 'd19;
-  localparam OP3_WAIT        = 'd20;
-  localparam OP3_LOAD        = 'd21;
-  localparam OP3_IND_WAIT    = 'd22;
-  localparam OP3_IND_LOAD    = 'd23;
+  localparam OP3_ADDR        = 'd16;
+  localparam OP3_WAIT        = 'd17;
+  localparam OP3_LOAD        = 'd18;
+  localparam OP3_IND_WAIT    = 'd19;
+  localparam OP3_IND_LOAD    = 'd20;
 
-  localparam INPUT_WAIT      = 'd24;
+  localparam INPUT_WAIT      = 'd21;
 
   // Execute & Writeback
-  localparam EXECUTE         = 'd25;
-  localparam DEST_ADDR       = 'd26;
-  localparam DEST_INDIRECT   = 'd27;
-  localparam DEST_WAIT       = 'd28;
-  localparam WRITE_BACK      = 'd29;
+  localparam EXECUTE         = 'd22;
+  localparam DEST_ADDR       = 'd23;
+  localparam DEST_INDIRECT   = 'd24;
+  localparam DEST_WAIT       = 'd25;
+  localparam WRITE_BACK      = 'd26;
+
+  localparam STACK_IND_ADDR  = 'd27;
+  localparam STACK_IND_WAIT  = 'd28;
+  localparam STACK_IND_LOAD  = 'd29;
 
   localparam NEXT            = 'd30;
   localparam END             = 'd31;
 
-  reg [5:0] r_state = FETCH;
+  reg [6:0] r_state = FETCH;
 
   // Helper function to check if instruction needs immediate value
   function needs_immediate;
     input [3:0] op;
     begin
       case (op)
+        4'b1100, // JMP
+        4'b1001: // BEQ
+          needs_immediate = 1;
         default:
           needs_immediate = 0;
       endcase
     end
   endfunction
 
-  always @(o_we, o_addr, o_data, i_mem) begin
-    if (o_we)
-      $display("[%0t] MEM WR: addr: %d data: %d", $time, o_addr, o_data);
-    else
-      $display("[%0t] MEM RE: addr: %d data: %d", $time, o_addr, i_mem);
-  end
+  // used in exec
+  wire w_should_jump =
+    (opcode == 4'b1100) || // JMP
+    (opcode == 4'b1001 && alu_operandA == alu_operandB); // BEQ
+
+  //always @(o_we, o_addr, o_data, i_mem) begin
+  //  if (o_we)
+  //    $display("[%0t] MEM WR: addr: %d data: %d", $time, o_addr, o_data);
+  //  else
+  //    $display("[%0t] MEM RE: addr: %d data: %d", $time, o_addr, i_mem);
+  //end
 
   // Main state machine
   always @(posedge i_clk or negedge i_rst_n) begin
@@ -339,6 +348,13 @@ module cpu #(
           case (opcode)
             4'b0111: r_state <= INPUT_WAIT; // IN
             4'b1000: r_state <= OP3_ADDR; // OUT
+            4'b0101: r_state <= OP3_ADDR; // PUSH
+            4'b0110: begin // POP
+              // prepare sp for reading memory
+              sp_dec <= 1;
+              r_state <= STACK_IND_ADDR;
+            end
+            4'b1100: r_state <= EXECUTE; // JMP
             4'b1111: begin // STOP
               // if X Y or Z is set print all
               if ({ir_out[2*DATA_WIDTH-5:DATA_WIDTH]})
@@ -535,6 +551,34 @@ module cpu #(
           r_state <= EXECUTE;
         end
 
+        // ===== STACK_IND =====
+        STACK_IND_ADDR: begin
+          $display("STACK_IND_ADDR");
+          // MAR ← op3_addr[2:0] (adresa registra 0-7)
+          mar_ld <= 1;
+          mar_value <= sp_out;
+          r_state <= STACK_IND_WAIT;
+        end
+
+        STACK_IND_WAIT: begin
+          $display("STACK_IND_WAIT");
+          // MDR ← Memory[MAR] (sada je i_mem validan)
+          mdr_ld <= 1;
+          mdr_value <= i_mem;
+          $display("i_mem %d", i_mem);
+          r_state <= STACK_IND_LOAD;
+        end
+
+        STACK_IND_LOAD: begin
+          $display("STACK_IND_LOAD");
+          $display("mdr_out %d", mdr_out);
+
+          // A ← MDR (sada je mdr_out validan)
+          alu_operandA <= mdr_out;
+          alu_operandB <= 0;
+          r_state <= EXECUTE;
+        end
+
         // ===== IN =====
         INPUT_WAIT: begin
           $display("INPUT_WAIT");
@@ -562,12 +606,22 @@ module cpu #(
             4'b0010: alu_operation <= 3'b001; // SUB
             4'b0011: alu_operation <= 3'b010; // MUL
             4'b0100: alu_operation <= 3'b011; // DIV
+            4'b0101: ; // PUSH
+            4'b0110: ; // POP
             4'b0111: ; // IN
             4'b1000: r_out <= alu_operandA; // OUT
             4'b1111: r_state <= END; // STOP
             default: r_state <= END;
           endcase
           r_state <= DEST_ADDR;
+
+          if (w_should_jump) begin
+            $display("jump in progress");
+            $display("new pc is %d", immediate);
+            pc_ld <= 1;
+            pc_value <= immediate;
+            r_state <= FETCH;
+          end
           // alu_out ce biti setovano u sledecem taktu
         end
 
@@ -576,7 +630,11 @@ module cpu #(
           $display("DEST_ADDR");
           // MAR ← op3_addr[2:0] (adresa odredišnog registra 0-7)
           mar_ld <= 1;
-          mar_value <= {{(ADDR_WIDTH-3){1'b0}}, op3_addr};
+          if (opcode == 4'b0101) begin // PUSH
+            mar_value <= sp_out;
+            sp_dec <= 1;
+          end else
+            mar_value <= {{(ADDR_WIDTH-3){1'b0}}, op3_addr};
 
           // pripremi result u MDR za upis
           mdr_ld <= 1;

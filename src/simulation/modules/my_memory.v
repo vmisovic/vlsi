@@ -28,19 +28,28 @@ module my_memory #(
       r_mem[9] <= 16'b1111_0000_0000_0000;
       r_mem[15] <= 16'b1010_1010_1010_1010;
 
-      r_mem[ 8] <= 16'h7101; // IN A          A = 8
+      r_mem[ 8] <= 16'h7101; // IN A          A = 4
       r_mem[ 9] <= 16'h8101; // OUT A         8
-      r_mem[10] <= 16'h0210; // MOV B, A      B = 8
-      r_mem[11] <= 16'h1312; // ADD C, A, B   C = 8 + 8 = 16
-      r_mem[12] <= 16'h8301; // OUT C         16
-      r_mem[13] <= 16'h7401; // IN D          D = 9
-      r_mem[14] <= 16'h2334; // SUB C, C, D   C = 16 – 9 = 7
-      r_mem[15] <= 16'h0530; // MOV E, C      E = 7
-      r_mem[16] <= 16'h8501; // OUT E         7
-      r_mem[17] <= 16'h7301; // IN C          C = 3
-      r_mem[18] <= 16'h3553; // MUL E, E, C   E = 7 * 3 = 21
-      r_mem[19] <= 16'h8501; // OUT E         21
-      r_mem[20] <= 16'hF000;
+      r_mem[10] <= 16'h7201; // IN B          A = 4
+      r_mem[11] <= 16'h8201; // OUT B         8
+      r_mem[12] <= 16'h9012; // BEQ 32
+      r_mem[13] <= 16'h0020;
+      r_mem[14] <= 16'h6100; // POP A
+      r_mem[15] <= 16'hc000; // JMP 32
+      r_mem[16] <= 16'hc020;
+      r_mem[32] <= 16'hF000; // STOP
+      r_mem[63] <= 16'h5555;
+      //r_mem[10] <= 16'h0210; // MOV B, A      B = 8
+      //r_mem[11] <= 16'h1312; // ADD C, A, B   C = 8 + 8 = 16
+      //r_mem[12] <= 16'h8301; // OUT C         16
+      //r_mem[13] <= 16'h7401; // IN D          D = 9
+      //r_mem[14] <= 16'h2334; // SUB C, C, D   C = 16 – 9 = 7
+      //r_mem[15] <= 16'h0530; // MOV E, C      E = 7
+      //r_mem[16] <= 16'h8501; // OUT E         7
+      //r_mem[17] <= 16'h7301; // IN C          C = 3
+      //r_mem[18] <= 16'h3553; // MUL E, E, C   E = 7 * 3 = 21
+      //r_mem[19] <= 16'h8501; // OUT E         21
+      //r_mem[20] <= 16'hF000;
     end else begin
       if (i_we)
         r_mem[i_addr] <= i_data;

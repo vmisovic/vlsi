@@ -2,7 +2,7 @@
 # cd tooling
 # ./xpack/bin/make
 
-SIMUL_TOP_LEVEL_MODULE = cpu_test_tb
+SIMUL_TOP_LEVEL_MODULE = my_cpu_test
 SIMUL_LIB = work
 # 1 (yes) -> override timescale
 # 0 (no)  -> do NOT override timescale
@@ -23,7 +23,7 @@ SIMUL_TOOL_EXE_DIR_PATH = /opt/intelFPGA/20.1/modelsim_ase/bin/
 
 # DE0_TOP (CycloneIII)
 # DE0_CV_TOP (CycloneV)
-SYNTH_TOP_LEVEL_MODULE = DE0_TOP
+SYNTH_TOP_LEVEL_MODULE = DE0_TOP_PS2_TB
 # CycloneIII
 # CycloneV
 SYNTH_DEVICE_FAMILY = CycloneIII

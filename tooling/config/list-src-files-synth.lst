@@ -16,3 +16,6 @@ src/synthesis/modules/red.v
 
 src/synthesis/DE0_CV_TOP.v
 src/synthesis/DE0_TOP.v
+
+src/simulation/testbench/DE0_TOP_PS2_TB.v
+src/simulation/testbench/ps2_emulator.v

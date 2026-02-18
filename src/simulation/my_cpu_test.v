@@ -14,6 +14,7 @@ module my_cpu_test;
   wire [DATA_WIDTH-1:0] mem;
 
   reg [DATA_WIDTH-1:0] in = 8;
+  reg control = 0;
   wire [DATA_WIDTH-1:0] out;
   wire [ADDR_WIDTH-1:0] pc;
   wire [ADDR_WIDTH-1:0] sp;
@@ -38,9 +39,11 @@ module my_cpu_test;
     .i_rst_n(rst_n),
     .o_addr(addr),
     .o_data(data),
-    .i_we(we),
+    .o_we(we),
     .i_mem(mem),
     .i_in(in),
+    .i_control(control),
+    .o_status(status),
     .o_out(out),
     .o_pc(pc),
     .o_sp(sp)
@@ -53,6 +56,14 @@ module my_cpu_test;
       $display("[%0t] MEM RE: addr: %b data: %b", $time, addr, mem);
   end
 
+  always @(pc, sp) begin
+    $display("[%0t] SP: %d PC: %d", $time, sp, pc);
+  end
+
+  always @(out) begin
+    $display("[%0t] OUT: %b", $time, out);
+  end
+
   initial begin
     // rst_n na pocetku
     rst_n = 0;
@@ -62,7 +73,25 @@ module my_cpu_test;
 
     $display("CPU jooj");
 
-    #1000;
+    @(posedge status);
+    in = 7;
+    control = 1;
+    @(negedge status);
+    control = 0;
+
+    @(posedge status);
+    in = 8;
+    control = 1;
+    @(negedge status);
+    control = 0;
+
+    //@(posedge status);
+    //in = 8;
+    //control = 1;
+    //@(negedge status);
+    //control = 0;
+
+    #100;
 
     $finish;
 
